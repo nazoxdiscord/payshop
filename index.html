@@ -1,0 +1,811 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPIN’SHOP — Paiement</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --purple: #b48aff;
+    --purple-dark: #9161df;
+    --background: #0c0a13;
+    --card: #171321;
+    --green: #39e58c;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* BARRE DE PROGRESSION */
+
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #9161df, #d6baff);
+    z-index: 9999;
+    box-shadow: 0 0 12px #b48aff;
+}
+
+/* FOND ANIMÉ */
+
+.background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 15% 15%, #30204e 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, #24153d 0%, transparent 35%),
+        #0c0a13;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    animation: orbFloat 12s ease-in-out infinite alternate;
+}
+
+.orb.one {
+    width: 300px;
+    height: 300px;
+    background: #803ee0;
+    top: 5%;
+    left: -100px;
+}
+
+.orb.two {
+    width: 350px;
+    height: 350px;
+    background: #5423a0;
+    bottom: 0;
+    right: -120px;
+    animation-delay: -5s;
+}
+
+.orb.three {
+    width: 180px;
+    height: 180px;
+    background: #b48aff;
+    top: 50%;
+    left: 55%;
+    animation-delay: -8s;
+}
+
+@keyframes orbFloat {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+    to {
+        transform: translate(60px, -50px) scale(1.3);
+    }
+}
+
+/* EMOJIS FLOTTANTS */
+
+.floating-emoji {
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.15;
+    font-size: 25px;
+    animation: floatEmoji 9s ease-in-out infinite;
+}
+
+.emoji-one {
+    top: 17%;
+    left: 8%;
+}
+
+.emoji-two {
+    top: 35%;
+    right: 9%;
+    animation-delay: -3s;
+}
+
+.emoji-three {
+    bottom: 20%;
+    left: 12%;
+    animation-delay: -5s;
+}
+
+.emoji-four {
+    bottom: 12%;
+    right: 15%;
+    animation-delay: -2s;
+}
+
+.emoji-five {
+    top: 70%;
+    right: 5%;
+    animation-delay: -6s;
+}
+
+@keyframes floatEmoji {
+    0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+    }
+    50% {
+        transform: translateY(-30px) rotate(12deg);
+    }
+}
+
+/* HEADER */
+
+header {
+    position: relative;
+    padding: 24px 15px;
+    text-align: center;
+    background: rgba(20, 17, 30, 0.75);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(180, 138, 255, 0.15);
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--purple);
+    text-shadow: 0 0 20px rgba(180, 138, 255, 0.5);
+    animation: logoGlow 3s ease-in-out infinite alternate;
+}
+
+.logo span {
+    color: white;
+}
+
+@keyframes logoGlow {
+    from {
+        text-shadow: 0 0 8px rgba(180, 138, 255, 0.2);
+    }
+    to {
+        text-shadow: 0 0 22px rgba(180, 138, 255, 0.8);
+    }
+}
+
+.header-subtitle {
+    color: #91869f;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 7px;
+}
+
+/* CONTENU */
+
+main {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 55px 15px;
+}
+
+.payment-card {
+    position: relative;
+    width: 100%;
+    max-width: 490px;
+    padding: 35px 27px;
+    background: rgba(23, 19, 33, 0.88);
+    border: 1px solid rgba(180, 138, 255, 0.22);
+    border-radius: 24px;
+    text-align: center;
+    backdrop-filter: blur(18px);
+    box-shadow:
+        0 0 50px rgba(145, 97, 223, 0.13),
+        inset 0 0 25px rgba(180, 138, 255, 0.025);
+    animation: cardAppear 1s ease forwards;
+    overflow: hidden;
+}
+
+.payment-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d6baff, transparent);
+    animation: lightSweep 5s ease-in-out infinite;
+}
+
+@keyframes lightSweep {
+    0%, 30% {
+        left: -100%;
+    }
+    70%, 100% {
+        left: 150%;
+    }
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* EMOJI PRINCIPAL */
+
+.payment-icon {
+    display: inline-block;
+    font-size: 58px;
+    margin-bottom: 18px;
+    animation: diamondFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(180, 138, 255, 0.5));
+}
+
+@keyframes diamondFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+    50% {
+        transform: translateY(-12px) rotate(5deg);
+    }
+}
+
+h1 {
+    font-size: 27px;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #fff, #c7a6ff, #fff);
+    background-size: 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: textShine 5s linear infinite;
+}
+
+@keyframes textShine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.subtitle {
+    color: #aaa1ba;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+/* JAUGE */
+
+.slider-container {
+    background: rgba(33, 26, 46, 0.85);
+    border: 1px solid #493765;
+    border-radius: 17px;
+    padding: 23px 18px;
+    margin-bottom: 24px;
+    transition: 0.3s;
+}
+
+.slider-container:hover {
+    border-color: var(--purple);
+    box-shadow: 0 0 20px rgba(180, 138, 255, 0.1);
+}
+
+.slider-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.slider-heading span {
+    color: #aaa1ba;
+    font-size: 13px;
+}
+
+.member-number {
+    font-size: 27px;
+    font-weight: bold;
+    color: var(--purple);
+    text-shadow: 0 0 12px rgba(180, 138, 255, 0.4);
+    transition: 0.2s;
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 8px;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid #a477ed;
+    box-shadow: 0 0 15px #a477ed;
+    cursor: grab;
+    transition: 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid #a477ed;
+    box-shadow: 0 0 15px #a477ed;
+    cursor: grab;
+}
+
+/* RÉCAPITULATIF */
+
+.slider-limits {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    color: #8f849e;
+    font-size: 11px;
+}
+
+.summary {
+    background: rgba(33, 26, 46, 0.85);
+    border: 1px solid #3a2b50;
+    border-radius: 17px;
+    padding: 21px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #c5bbd4;
+    font-size: 14px;
+    margin-bottom: 17px;
+    gap: 10px;
+}
+
+.summary-line strong {
+    color: white;
+}
+
+.total {
+    border-top: 1px solid #493765;
+    padding-top: 17px;
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+
+.price {
+    color: var(--green);
+    font-size: 30px;
+    font-weight: bold;
+    text-shadow: 0 0 13px rgba(57, 229, 140, 0.25);
+    transition: 0.2s;
+}
+
+/* BOUTON PAYPAL */
+
+.paypal-button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 18px;
+    border-radius: 13px;
+    background: linear-gradient(110deg, #9161df, #b48aff, #9161df);
+    background-size: 200%;
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.3s;
+    box-shadow: 0 5px 25px rgba(145, 97, 223, 0.25);
+    overflow: hidden;
+    animation: buttonGradient 5s linear infinite;
+}
+
+@keyframes buttonGradient {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.paypal-button:hover {
+    transform: translateY(-5px) scale(1.015);
+    box-shadow: 0 10px 30px rgba(145, 97, 223, 0.5);
+}
+
+.paypal-button:active {
+    transform: scale(0.97);
+}
+
+.paypal-button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: skewX(-20deg);
+    animation: buttonShine 4s infinite;
+}
+
+@keyframes buttonShine {
+    0%, 45% {
+        left: -120%;
+    }
+    75%, 100% {
+        left: 150%;
+    }
+}
+
+.secure {
+    color: #8f849e;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+.secure span {
+    display: inline-block;
+    animation: lockPulse 2s infinite;
+}
+
+@keyframes lockPulse {
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+/* INFORMATIONS */
+
+.info {
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(180, 138, 255, 0.06);
+    border-radius: 12px;
+    color: #a99db9;
+    font-size: 12px;
+    line-height: 1.7;
+    border: 1px solid rgba(180, 138, 255, 0.1);
+}
+
+.info strong {
+    color: var(--purple);
+}
+
+/* AVERTISSEMENT PAIEMENT */
+
+.payment-warning {
+    background: rgba(255, 170, 45, 0.08);
+    border: 1px solid rgba(255, 170, 45, 0.45);
+    border-radius: 13px;
+    padding: 14px;
+    margin: 0 0 22px;
+    color: #ffbd65;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.payment-warning strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.payment-warning p {
+    color: #c9b9a5;
+}
+
+/* FOOTER */
+
+footer {
+    position: relative;
+    text-align: center;
+    padding: 23px 15px;
+    color: #756b83;
+    font-size: 12px;
+    border-top: 1px solid rgba(180, 138, 255, 0.12);
+    background: rgba(14, 11, 20, 0.7);
+}
+
+.footer-logo {
+    color: var(--purple);
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 7px;
+}
+
+/* APPARITION AU SCROLL */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+    .payment-card {
+        padding: 28px 18px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .logo {
+        font-size: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="background">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+</div>
+
+<!-- EMOJIS ANIMÉS -->
+<div class="floating-emoji emoji-one">💎</div>
+<div class="floating-emoji emoji-two">✨</div>
+<div class="floating-emoji emoji-three">🛒</div>
+<div class="floating-emoji emoji-four">💜</div>
+<div class="floating-emoji emoji-five">⭐</div>
+
+<header>
+    <div class="logo">SPIN’<span>SHOP</span></div>
+    <div class="header-subtitle">OFFICIAL PAYMENT</div>
+</header>
+
+<main>
+
+<section class="payment-card">
+
+    <div class="payment-icon">💎</div>
+
+    <h1>Finaliser votre commande</h1>
+
+    <p class="subtitle">
+        Choisissez le nombre de membres Discord souhaité.
+        Déplacez la jauge et découvrez votre prix instantanément.
+    </p>
+
+    <!-- AVERTISSEMENT PAIEMENT -->
+    <div class="payment-warning">
+        <strong>⚠️ Information importante</strong>
+        <p>
+         Attention : Le paiement doit obligatoirement être effectué via l’option « Proches » de PayPal. Tout paiement réalisé avec une autre option ne sera pas accepté.
+        </p>
+    </div>
+
+    <!-- JAUGE -->
+
+    <div class="slider-container reveal">
+
+        <div class="slider-heading">
+            <span>👥 Nombre de membres</span>
+            <strong class="member-number" id="memberNumber">100</strong>
+        </div>
+
+        <input
+            type="range"
+            id="memberSlider"
+            min="100"
+            max="500"
+            step="1"
+            value="100"
+        >
+
+        <div class="slider-limits">
+            <span>100 membres</span>
+            <span>500 membres maximum</span>
+        </div>
+
+    </div>
+
+    <!-- RÉCAPITULATIF -->
+
+    <div class="summary reveal">
+
+        <div class="summary-line">
+            <span>🛍️ Service</span>
+            <strong>Membres Discord</strong>
+        </div>
+
+        <div class="summary-line">
+            <span>👥 Quantité</span>
+            <strong id="quantity">100 membres</strong>
+        </div>
+
+        <div class="summary-line total">
+            <span>💰 Total à payer</span>
+            <span class="price" id="price">3,00 €</span>
+        </div>
+
+    </div>
+
+    <!-- PAYPAL -->
+
+    <a
+        id="paypalButton"
+        class="paypal-button"
+        href="https://paypal.me/LucieDessin/3.00"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        💳 Payer 3,00 € avec PayPal
+    </a>
+
+    <p class="secure">
+        <span>🔒</span> Paiement sécurisé via PayPal
+    </p>
+
+    <div class="info reveal">
+        ✨ <strong>Commande personnalisée</strong><br>
+        Le montant évolue automatiquement selon la quantité choisie.
+        Maximum : 500 membres.
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    <div class="footer-logo">SPIN’SHOP</div>
+    By SPINXO & NAZOX<br>
+    © 2026 — Tous droits réservés
+</footer>
+
+<script>
+
+// JAUGE ET CALCUL DU PRIX
+
+const slider = document.getElementById("memberSlider");
+const memberNumber = document.getElementById("memberNumber");
+const quantity = document.getElementById("quantity");
+const price = document.getElementById("price");
+const paypalButton = document.getElementById("paypalButton");
+
+// Tarifs proportionnels entre les trois paliers
+function calculatePrice(members) {
+
+    if (members <= 100) return 3;
+
+    if (members <= 250) {
+        return 3 + (members - 100) * (1.5 / 150);
+    }
+
+    return 4.5 + (members - 250) * (1.5 / 250);
+}
+
+function updatePayment() {
+
+    const members = Number(slider.value);
+    const amount = calculatePrice(members);
+
+    const formattedPrice = amount.toFixed(2);
+    const displayPrice = formattedPrice.replace(".", ",");
+
+    // Quantité
+    memberNumber.textContent = members;
+    quantity.textContent = members + " membres";
+
+    // Prix
+    price.textContent = displayPrice + " €";
+
+    // Lien PayPal
+    paypalButton.href =
+        "https://paypal.me/LucieDessin/" + formattedPrice;
+
+    // Texte du bouton
+    paypalButton.textContent =
+        "💳 Payer " + displayPrice + " € avec PayPal";
+
+    // Progression visuelle de la jauge
+    const percentage = ((members - 100) / 400) * 100;
+
+    slider.style.background =
+        `linear-gradient(90deg, #9161df ${percentage}%, #493765 ${percentage}%)`;
+}
+
+// Actualisation instantanée
+slider.addEventListener("input", updatePayment);
+
+updatePayment();
+
+
+// BARRE DE PROGRESSION DU SCROLL
+
+window.addEventListener("scroll", () => {
+
+    const scrollTop = window.scrollY;
+    const height =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = height > 0
+        ? (scrollTop / height) * 100
+        : 0;
+
+    document.getElementById("progressBar").style.width =
+        progress + "%";
+
+});
+
+
+// ANIMATIONS AU SCROLL
+
+const observer = new IntersectionObserver((entries) => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+        }
+
+    });
+
+}, {
+    threshold: 0.15
+});
+
+document.querySelectorAll(".reveal").forEach(element => {
+    observer.observe(element);
+});
+
+</script>
+
+</body>
+</html>
